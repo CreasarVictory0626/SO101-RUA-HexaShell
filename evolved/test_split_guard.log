@@ -1,0 +1,4 @@
+{"time": "2026-12-18T16:13:24+0900", "benchmark": "so101_sim", "task": "pick_red_cube_left", "seed": 0, "purpose": "evaluation"}
+{"time": "2026-12-18T16:13:25+0900", "benchmark": "so101_sim", "task": "pick_red_cube_left", "seed": 1, "purpose": "evaluation"}
+{"time": "2026-12-18T16:13:26+0900", "benchmark": "so101_sim", "task": "pick_red_cube_left", "seed": 2, "purpose": "evaluation"}
+{"time": "2026-12-18T16:13:27+0900", "benchmark": "so101_sim", "task": "pick_red_cube_left", "seed": 3, "purpose": "evaluation"}

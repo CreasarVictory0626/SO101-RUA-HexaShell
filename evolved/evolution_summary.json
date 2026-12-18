@@ -1,0 +1,238 @@
+{
+  "model": "gemini-robotics-er-2-preview",
+  "effort": "low",
+  "perception_url": "http://127.0.0.1:8765",
+  "perception_server": {
+    "detector": "gdino",
+    "detector_repo": "IDEA-Research/grounding-dino-tiny",
+    "segmenter": "facebook/sam2.1-hiera-small",
+    "tracker": null,
+    "depth_repo": null,
+    "default_threshold": 0.2,
+    "default_stride": 1,
+    "max_detections": 20,
+    "depth": false
+  },
+  "evolution_seconds": 25.54,
+  "vlm_calls": 2,
+  "frozen_file": "/home/zhuqs/rua-poster/evolved/gemini_robotics_er2_so101.py",
+  "sha256": "5fbb7bfa1d3b1001d0d562a0427c93744ad64ce30a2090848dd8ccb489ef5565",
+  "train_seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "test_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "train_final": {
+    "successes": 5,
+    "n": 5,
+    "progress": 1.0
+  },
+  "history": [
+    {
+      "round": 0,
+      "verdict": "start:draft",
+      "scores": {
+        "draft": {
+          "successes": 4,
+          "n": 5,
+          "progress": 0.8
+        }
+      },
+      "candidate_sha256": "2f215f418b9780db5e26d6050a47eb5bbae227978cd271966e0e2fb24c191fec"
+    },
+    {
+      "round": 1,
+      "champion_sha256": "2f215f418b9780db5e26d6050a47eb5bbae227978cd271966e0e2fb24c191fec",
+      "candidate_sha256": "5fbb7bfa1d3b1001d0d562a0427c93744ad64ce30a2090848dd8ccb489ef5565",
+      "fixed": [
+        1004
+      ],
+      "regressed": [],
+      "before": {
+        "successes": 4,
+        "n": 5,
+        "progress": 0.8
+      },
+      "verdict": "promoted",
+      "after": {
+        "successes": 5,
+        "n": 5,
+        "progress": 1.0
+      }
+    }
+  ],
+  "test_final": {
+    "successes": 4,
+    "n": 4,
+    "episodes": [
+      {
+        "seed": 0,
+        "status": "success",
+        "success": true,
+        "steps": 9,
+        "vision": {
+          "calls": 1,
+          "seconds": 0.349
+        },
+        "latency": {
+          "load": {
+            "n": 1,
+            "median_ms": 0.085,
+            "p95_ms": 0.085,
+            "max_ms": 0.085,
+            "total_ms": 0.085
+          },
+          "set_task": {
+            "n": 1,
+            "median_ms": 0.014,
+            "p95_ms": 0.014,
+            "max_ms": 0.014,
+            "total_ms": 0.014
+          },
+          "get_action": {
+            "n": 10,
+            "median_ms": 0.009,
+            "p95_ms": 0.053,
+            "max_ms": 0.053,
+            "total_ms": 0.144
+          },
+          "update_step": {
+            "n": 10,
+            "median_ms": 0.034,
+            "p95_ms": 349.736,
+            "max_ms": 349.736,
+            "total_ms": 350.036
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "status": "success",
+        "success": true,
+        "steps": 9,
+        "vision": {
+          "calls": 1,
+          "seconds": 0.309
+        },
+        "latency": {
+          "load": {
+            "n": 1,
+            "median_ms": 0.064,
+            "p95_ms": 0.064,
+            "max_ms": 0.064,
+            "total_ms": 0.064
+          },
+          "set_task": {
+            "n": 1,
+            "median_ms": 0.01,
+            "p95_ms": 0.01,
+            "max_ms": 0.01,
+            "total_ms": 0.01
+          },
+          "get_action": {
+            "n": 10,
+            "median_ms": 0.009,
+            "p95_ms": 0.019,
+            "max_ms": 0.019,
+            "total_ms": 0.098
+          },
+          "update_step": {
+            "n": 10,
+            "median_ms": 0.027,
+            "p95_ms": 308.839,
+            "max_ms": 308.839,
+            "total_ms": 309.086
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "status": "success",
+        "success": true,
+        "steps": 9,
+        "vision": {
+          "calls": 1,
+          "seconds": 0.298
+        },
+        "latency": {
+          "load": {
+            "n": 1,
+            "median_ms": 0.065,
+            "p95_ms": 0.065,
+            "max_ms": 0.065,
+            "total_ms": 0.065
+          },
+          "set_task": {
+            "n": 1,
+            "median_ms": 0.01,
+            "p95_ms": 0.01,
+            "max_ms": 0.01,
+            "total_ms": 0.01
+          },
+          "get_action": {
+            "n": 10,
+            "median_ms": 0.008,
+            "p95_ms": 0.06,
+            "max_ms": 0.06,
+            "total_ms": 0.13
+          },
+          "update_step": {
+            "n": 10,
+            "median_ms": 0.026,
+            "p95_ms": 297.842,
+            "max_ms": 297.842,
+            "total_ms": 298.076
+          }
+        }
+      },
+      {
+        "seed": 3,
+        "status": "success",
+        "success": true,
+        "steps": 17,
+        "vision": {
+          "calls": 3,
+          "seconds": 1.108
+        },
+        "latency": {
+          "load": {
+            "n": 1,
+            "median_ms": 0.066,
+            "p95_ms": 0.066,
+            "max_ms": 0.066,
+            "total_ms": 0.066
+          },
+          "set_task": {
+            "n": 1,
+            "median_ms": 0.011,
+            "p95_ms": 0.011,
+            "max_ms": 0.011,
+            "total_ms": 0.011
+          },
+          "get_action": {
+            "n": 18,
+            "median_ms": 0.008,
+            "p95_ms": 0.021,
+            "max_ms": 0.021,
+            "total_ms": 0.163
+          },
+          "update_step": {
+            "n": 18,
+            "median_ms": 0.029,
+            "p95_ms": 394.904,
+            "max_ms": 394.904,
+            "total_ms": 1109.212
+          }
+        }
+      }
+    ]
+  }
+}

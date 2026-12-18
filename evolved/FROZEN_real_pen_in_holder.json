@@ -1,0 +1,14 @@
+{
+  "schema": "x_harness.frozen.v1",
+  "task": "Pick up the black pen and insert it into the orange pen holder.",
+  "hardware": "Physical SO-101 (/dev/ttyACM0) + iQOO 12 (/dev/video10) + RTX 5090D GDINO+SAM2.1",
+  "evolved_by": "gemini-robotics-er-2-preview (real-world visual evolution, Rounds 0->3)",
+  "program_file": "/home/zhuqs/rua-poster/evolved/real_pen_in_holder_gemini_r3.py",
+  "sha256": "ee2a46333582354052a305685866a0febbcd3e9031c8f26d0f63a60c087a1206",
+  "promoted_round": 3,
+  "verified_real_wall_clock_s": 25.44,
+  "test_time_vlm_calls": 0,
+  "perception_calls": 2,
+  "median_decision_ms": 0.027,
+  "frozen_at": "2026-12-18T19:09:47+0900"
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "benchmark": "so101_sim",
+  "task": "pick_red_cube_left",
+  "programs": {
+    "gemini_robotics_er2_so101.py": {
+      "sha256": "5fbb7bfa1d3b1001d0d562a0427c93744ad64ce30a2090848dd8ccb489ef5565",
+      "form": "freeform",
+      "tier": "offline",
+      "vlm": {
+        "provider": "gemini",
+        "model": "gemini-robotics-er-2-preview",
+        "max_tokens": 64000,
+        "max_images": 100,
+        "effort": "low",
+        "cache": "/home/zhuqs/rua-poster/evolved/vlm_cache.jsonl"
+      },
+      "train_seeds": [
+        1001,
+        1002,
+        1003,
+        1004,
+        1005
+      ],
+      "start": "draft",
+      "rounds_run": 1,
+      "verdicts": [
+        "start:draft",
+        "promoted"
+      ],
+      "vlm_calls": 2,
+      "scores": {
+        "start": {
+          "draft": {
+            "successes": 4,
+            "n": 5,
+            "progress": 0.8
+          }
+        },
+        "final": {
+          "successes": 5,
+          "n": 5,
+          "progress": 1.0
+        }
+      },
+      "gate": {
+        "max_regressions": 2,
+        "ungated": false
+      },
+      "frozen_at": "2026-12-18T16:13:24+0900"
+    }
+  }
+}

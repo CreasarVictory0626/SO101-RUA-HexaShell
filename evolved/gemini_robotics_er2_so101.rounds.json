@@ -1,0 +1,34 @@
+[
+  {
+    "round": 0,
+    "verdict": "start:draft",
+    "scores": {
+      "draft": {
+        "successes": 4,
+        "n": 5,
+        "progress": 0.8
+      }
+    },
+    "candidate_sha256": "2f215f418b9780db5e26d6050a47eb5bbae227978cd271966e0e2fb24c191fec"
+  },
+  {
+    "round": 1,
+    "champion_sha256": "2f215f418b9780db5e26d6050a47eb5bbae227978cd271966e0e2fb24c191fec",
+    "candidate_sha256": "5fbb7bfa1d3b1001d0d562a0427c93744ad64ce30a2090848dd8ccb489ef5565",
+    "fixed": [
+      1004
+    ],
+    "regressed": [],
+    "before": {
+      "successes": 4,
+      "n": 5,
+      "progress": 0.8
+    },
+    "verdict": "promoted",
+    "after": {
+      "successes": 5,
+      "n": 5,
+      "progress": 1.0
+    }
+  }
+]

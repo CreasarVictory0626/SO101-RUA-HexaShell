@@ -1,0 +1,17 @@
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Temporary media & debug snapshots
+*.raw.mp4
+_debug_*
+_real_*
+_cam_*
+.DS_Store

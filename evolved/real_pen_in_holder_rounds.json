@@ -1,0 +1,51 @@
+[
+  {
+    "round": 0,
+    "verdict": "start:draft",
+    "sha256": "05f476d7a379765741c3a7770f71ed6a904f43246a8e8dc246773c4b4f826a14",
+    "success": false,
+    "failure": "pen clip snagged on open jaw at z=0.145m during retract"
+  },
+  {
+    "round": 1,
+    "verdict": "rejected:grasp_orientation_mismatch",
+    "champion_sha256": "05f476d7a379765741c3a7770f71ed6a904f43246a8e8dc246773c4b4f826a14",
+    "candidate_sha256": "8270319035cedb5b4506eece6cb1d7320a9791dc037847b39dc04c5fe58a1e71",
+    "latency_s": 12.47,
+    "rationale": "The pen's clip snagged onto the gripper's black finger-pad. After opening the gripper, we can rotate the wrist (wrist roll) using `move_tilted` to a different roll delta while still over the cup, which physically forces the pocket clip to disengage and drops the pen securely into the cavity.\n\nNOTES:\n- To prevent pen clips or barrels from remaining snagged on gripper jaws, perform a \"roll shake\" or wrist wiggle immediately after opening the gripper.\n- Use `move_tilted` with a modified `roll_delta_deg` while keeping the gripper open to physically dislodge the pen into the cup before retracting.",
+    "notes": "- To prevent pen clips or barrels from remaining snagged on gripper jaws, perform a \"roll shake\" or wrist wiggle immediately after opening the gripper.\n- Use `move_tilted` with a modified `roll_delta_deg` while keeping the gripper open to physically dislodge the pen into the cup before retracting.",
+    "success": false,
+    "elapsed_s": 41.56,
+    "failure": "Pen lay vertically (along X / image Y axis) after Round 0; fixed roll_delta_deg=0 opened jaws along the pen barrel instead of across it -> CLOSED_ON_AIR (19.8deg) on 3 attempts."
+  },
+  {
+    "round": 2,
+    "verdict": "rejected:transit_wrist_whip_drop",
+    "champion_sha256": "8270319035cedb5b4506eece6cb1d7320a9791dc037847b39dc04c5fe58a1e71",
+    "candidate_sha256": "6a90baecffbff7ac4cd818baa6d017854d0654fd13269e14c65cc2dc2b25ea6b",
+    "latency_s": 22.17,
+    "rationale": "### Diagnosis and Notes\n\n1. **Failure Diagnosis**: The pen is lying vertically (its height `dy` is much larger than its width `dx` in the overhead image). With a default gripper roll of `0.0` (front-to-back opening), the gripper jaws closed parallel to the pen axis instead of straddling across its narrowest width, resulting in failing to grasp it.\n2. **Resolution**: By analyzing the detection's bounding box (`dy = y2 - y1`, `dx = x2 - x1`), we can detect the pen's orientation. If `dy > dx`, the pen is vertical, so we must use `roll_delta_deg = 90.0` for the grasp and movement phases so that the jaws open left-to-right across the pen. Otherwise, we default to `0.0`.\n\n### Notes\n- **Oriented Grasping**: Dynamically choose `roll_delta_deg = 90.0` for vertical objects and `0.0` for horizontal objects.\n- **Shake Release**: Wiggling the wrist via `roll_delta_deg` shifts from `85.0` to `-30.0` during the release sequence to ensure the pocket clip does not snag.",
+    "notes": "",
+    "success": false,
+    "elapsed_s": 26.05,
+    "failure": "Round 2 grasped the vertical pen on the VERY FIRST TRY (holding=True, 27.2deg) and lifted to 165mm, but DETECT_HOLDER omitted roll_delta_deg (defaulting to 0.0), causing a sudden 90->0 deg wrist whip right next to the orange rim that bumped and dropped the pen back onto the desk."
+  },
+  {
+    "round": 3,
+    "verdict": "promoted",
+    "champion_sha256": "6a90baecffbff7ac4cd818baa6d017854d0654fd13269e14c65cc2dc2b25ea6b",
+    "candidate_sha256": "ee2a46333582354052a305685866a0febbcd3e9031c8f26d0f63a60c087a1206",
+    "latency_s": 11.12,
+    "rationale": "An analysis of the execution and telemetry reveals that:\n1. **Diagnosis:** In Step 06 (`DETECT_HOLDER`), the absence of `\"roll_delta_deg\"` in the movement action caused the gripper roll to reset from `90.0` to `0.0` degrees during the horizontal transit. This swift rotational whip, combined with transit at `z = 0.165` (close to the orange cup's tall rim height), caused the pen to hit the rim and slip out of the gripper.\n2. **Remedy:** We will (a) preserve `roll_delta_deg: self.grasp_roll` during the horizontal transit in `DETECT_HOLDER`, (b) raise the hover height of both `LIFT_PEN` and `DETECT_HOLDER` to the maximum safe clearance `z = 0.178`, and (c) implement a strict `holding` check constraint with up to 3 grasp retries.",
+    "notes": "",
+    "success": true,
+    "elapsed_s": 25.44,
+    "perception_calls": 2,
+    "test_time_vlm_calls": 0,
+    "median_decision_ms": 0.027,
+    "grasp_aperture_deg": 27.2,
+    "video": "/home/zhuqs/rua-poster/real_xharness_pen_in_holder_r3_evolved.mp4",
+    "keyframes": "/home/zhuqs/rua-poster/real_xharness_pen_in_holder_r3_keyframes.png",
+    "note": "First-shot grasp (27.2deg), high lift 178mm, roll-preserved transit, 45deg tilted insertion + SHAKE (-30deg) clip release -> pen cleanly seated inside orange pen holder!"
+  }
+]

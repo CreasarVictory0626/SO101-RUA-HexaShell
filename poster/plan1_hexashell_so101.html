@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>方案一：HexaShell 机器人编码智能体框架与 SO-101 真机实证</title>
+<style>
+  @page { size: 13.3333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px; height: 720px; overflow: hidden; background: #ffffff;
+    font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
+    color: #1c241e; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .poster { position: relative; width: 1280px; height: 720px; background: #ffffff; overflow: hidden; }
+
+  /* 顶部深绿通栏（SYSU 标准模板 #548235） */
+  .header-banner {
+    width: 100%; height: 74px; background: #548235;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 28px; text-align: center;
+  }
+  .header-banner h1 { color: #ffffff; font-size: 21.5px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.24; margin-bottom: 3px; }
+  .header-banner .subtitle { color: #eef5e9; font-size: 11.4px; font-weight: 400; letter-spacing: 0.15px; white-space: nowrap; }
+  .header-banner .subtitle a { color: #fef08a; text-decoration: none; border-bottom: 1px solid rgba(254, 240, 138, 0.55); font-weight: 600; }
+
+  .divider { position: absolute; top: 86px; bottom: 13px; width: 1.6px; background: #e6c24f; }
+  .divider-1 { left: 412px; }
+  .divider-2 { left: 867px; }
+
+  .columns {
+    position: relative; width: 100%; height: 646px; padding: 11px 32px 12px 32px;
+    display: grid; grid-template-columns: 364px 426px 364px; column-gap: 31px;
+  }
+  .col { display: flex; flex-direction: column; height: 623px; overflow: hidden; }
+
+  .col-header {
+    width: 100%; height: 30px; background: #548235; color: #ffffff;
+    font-size: 16px; font-weight: 700; letter-spacing: 2.5px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 6px; flex-shrink: 0;
+  }
+  .thesis-bar {
+    background: #f3f8ee; border-left: 3.5px solid #548235; border-radius: 2px;
+    padding: 3.5px 8px; font-size: 10.1px; font-weight: 700; color: #254414;
+    line-height: 1.28; margin-bottom: 7px; flex-shrink: 0;
+  }
+  .thesis-bar .step-num {
+    display: inline-block; background: #548235; color: #fff; font-size: 8.6px;
+    padding: 0 5px; border-radius: 9px; margin-right: 5px; vertical-align: 0.5px;
+  }
+  .sec-title {
+    font-size: 10.2px; font-weight: 700; color: #2a4c17; margin-bottom: 4.5px;
+    display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .idx {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; background: #548235;
+    color: #fff; font-size: 8.8px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* 左栏组件 */
+  .card-box {
+    background: #fafcf8; border: 1px solid #d7e4ce; border-radius: 4px;
+    padding: 7px; margin-bottom: 7px; flex-shrink: 0;
+  }
+  .versus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 5px; }
+  .v-card { border-radius: 4px; padding: 6px 6.5px; border: 1px solid #d5dfe8; }
+  .v-card.old { background: #fdf6f4; border-color: #e6c6be; }
+  .v-card.new { background: #eef7ea; border-color: #b7d6a8; }
+  .v-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 3px; margin-bottom: 3.5px; border-bottom: 1px dashed rgba(0,0,0,0.12);
+    font-size: 10.1px; font-weight: 700;
+  }
+  .v-card.old .v-head { color: #8c2d19; }
+  .v-card.new .v-head { color: #224d13; }
+  .v-pt { font-size: 9.0px; line-height: 1.38; margin-bottom: 2.5px; color: #222a24; }
+  .v-pt .ok { color: #2c6d1f; font-weight: 700; margin-right: 2px; }
+  .v-pt .bad { color: #c53030; font-weight: 700; margin-right: 2px; }
+
+  .callout {
+    background: #edf5e7; border: 1px solid #a8c793; border-radius: 4px;
+    padding: 5px 7px; font-size: 9.2px; line-height: 1.38; color: #1d3512;
+  }
+  .callout strong { color: #224810; }
+
+  .pain-list { list-style: none; }
+  .pain-list li {
+    position: relative; padding-left: 11px; font-size: 9.35px; line-height: 1.42;
+    color: #232b25; margin-bottom: 4px; text-align: justify;
+  }
+  .pain-list li::before {
+    content: ""; position: absolute; left: 1px; top: 5.5px; width: 5px; height: 5px;
+    border-radius: 50%; background: #548235;
+  }
+  .pain-list strong { color: #244b14; }
+  .pain-list b.warn { color: #b91c1c; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
+  .stat-card {
+    background: #f4f8f0; border: 1px solid #d2e2c4; border-left: 3.5px solid #548235;
+    border-radius: 3px; padding: 5.5px 7px;
+  }
+  .stat-num { font-size: 13.2px; font-weight: 700; color: #2b5015; line-height: 1.18; }
+  .stat-label { font-size: 8.6px; color: #4b574e; line-height: 1.26; margin-top: 1.5px; }
+
+  .ref-box {
+    margin-top: auto; border-top: 1.2px solid #cbd8c3; padding-top: 5px;
+    font-size: 8.1px; line-height: 1.34; color: #49544c; flex-shrink: 0;
+  }
+  .ref-box .ref-title { font-weight: 700; color: #34591d; font-size: 8.8px; margin-bottom: 2px; }
+  .ref-box p { margin-bottom: 1.5px; }
+
+  /* 中栏组件 */
+  .arch-box {
+    background: #ffffff; border: 1px solid #d9e4d3; border-radius: 4px;
+    padding: 6px; margin-bottom: 10px; flex-shrink: 0;
+  }
+  .mech-card {
+    background: #ffffff; border: 1px solid #d7e3cf; border-left: 3.5px solid #548235;
+    border-radius: 4px; padding: 8px 9px; margin-bottom: 10px; flex-shrink: 0;
+  }
+  .mech-card.blue { border-left-color: #3b6998; background: #f8fbfd; }
+  .mech-card.amber { border-left-color: #c27d1a; background: #fefcf6; }
+  .mech-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 700; color: #224412; margin-bottom: 2.5px;
+  }
+  .mech-card.blue .mech-head { color: #1f456b; }
+  .mech-card.amber .mech-head { color: #824d07; }
+  .mech-pill {
+    font-size: 8.1px; font-weight: 700; padding: 1px 6px; border-radius: 8px;
+    background: #e8f3e0; color: #245013;
+  }
+  .mech-card.blue .mech-pill { background: #e6f0f8; color: #1f4b78; }
+  .mech-card.amber .mech-pill { background: #faeccf; color: #854f08; }
+  .mech-body { font-size: 9.25px; line-height: 1.42; color: #252e27; text-align: justify; }
+  .mech-body strong { color: #1d4010; }
+  .mech-body b.warn { color: #b91c1c; }
+
+  .bridge-ours {
+    margin-top: auto; background: #edf6e6; border: 1.2px solid #8eb672;
+    border-left: 4px solid #548235; border-radius: 4px; padding: 6px 8px;
+    font-size: 9.25px; line-height: 1.40; color: #1c2d17; flex-shrink: 0;
+  }
+  .bridge-ours strong { color: #244b11; }
+
+  /* 右栏组件 */
+  .panel-card {
+    background: #ffffff; border: 1px solid #d9e4d3; border-radius: 4px;
+    padding: 5px 6.5px; margin-bottom: 6px; flex-shrink: 0;
+  }
+  .mini-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px;
+  }
+  .mm-item {
+    background: #f3f8ee; border: 1px solid #cde0be; border-radius: 3px;
+    padding: 3.5px 6px; font-size: 8.35px; line-height: 1.28; color: #223024;
+  }
+  .mm-item strong { color: #245112; font-size: 9.0px; }
+
+  .ours-box {
+    margin-top: auto; background: #f6faf3; border: 1.2px solid #8eb672;
+    border-radius: 4px; padding: 6px 6.5px; flex-shrink: 0;
+  }
+  .ours-badge {
+    background: #2b6416; color: #fff; font-size: 7.9px; padding: 1px 6px;
+    border-radius: 8px; font-weight: 700;
+  }
+  .sim-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 4px 0 4.5px 0;
+  }
+  .sim-kpi {
+    background: #ffffff; border: 1px solid #cde0be; border-top: 2.5px solid #548235;
+    border-radius: 3px; padding: 3px 2.5px; text-align: center;
+  }
+  .sim-kpi.hi { border-top-color: #245a11; background: #f1f8ec; }
+  .sim-kpi .sk-v { font-size: 11.8px; font-weight: 800; color: #235312; line-height: 1.15; }
+  .sim-kpi .sk-l { font-size: 7.45px; color: #47544a; line-height: 1.22; margin-top: 1px; }
+
+  .tier-bar {
+    background: #ffffff; border: 1px solid #d5e3cb; border-radius: 3px;
+    padding: 3.5px 5px; margin-bottom: 5.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    font-size: 7.45px; color: #36453a;
+  }
+  .tier-bar .tb-lbl { font-weight: 700; color: #254a14; white-space: nowrap; }
+  .tier-pill {
+    display: inline-flex; align-items: center; padding: 1px 4.5px;
+    border-radius: 8px; font-weight: 700; white-space: nowrap;
+  }
+  .tier-pill.t1 { background: #fbeae7; color: #9b2c2c; }
+  .tier-pill.t2 { background: #fef4df; color: #8c550b; }
+  .tier-pill.t3 { background: #e3f2db; color: #1e500f; }
+
+  .photo-wrap img {
+    width: 100%; height: auto; display: block; border-radius: 3px;
+    border: 1px solid #bfd5b1; margin-bottom: 2.5px;
+  }
+  .photo-caps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    text-align: center; font-size: 7.6px; font-weight: 700; color: #294c16; margin-bottom: 5px;
+  }
+  .photo-caps .cap-win { color: #1a5c0c; }
+  .evo-story {
+    background: #ffffff; border: 1px solid #d4e3c9; border-left: 3px solid #c27d1a;
+    border-radius: 3px; padding: 4.5px 6px; font-size: 8.15px; line-height: 1.34; color: #232d25;
+  }
+  .evo-head {
+    font-weight: 700; color: #7c4907; font-size: 8.3px; margin-bottom: 3px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .evo-head .eh-tag { font-size: 7.3px; color: #245312; background: #e8f3e0; padding: 0.5px 5px; border-radius: 6px; }
+  .evo-grid {
+    display: grid; grid-template-columns: 33px 1fr; row-gap: 2.8px; column-gap: 5px; align-items: start;
+  }
+  .r-pill {
+    display: inline-block; text-align: center; font-size: 7.2px; font-weight: 800;
+    padding: 0.8px 0; border-radius: 3px; line-height: 1.25; margin-top: 0.5px;
+  }
+  .r-pill.r0 { background: #f8e6e2; color: #9c2b1b; }
+  .r-pill.r1 { background: #faeccf; color: #874f07; }
+  .r-pill.r2 { background: #e3eef8; color: #1e4b7a; }
+  .r-pill.r3 { background: #2c6817; color: #ffffff; }
+  .evo-row b.g { color: #1f540f; }
+  .evo-row b.w { color: #9c2b1b; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <header class="header-banner">
+    <h1>让大模型写代码控机械臂：HexaShell 通用机器人编码框架与 SO-101 实证</h1>
+    <div class="subtitle">
+      论文精读：HexaShell (Gao et al., arXiv:2610.23479) + SO-101 真机自演化复现 &nbsp;|&nbsp; 汇报人：朱庆帅 (26215642), zhuqs@mail2.sysu.edu.cn &nbsp;|&nbsp; 代码与视频：<a href="https://github.com/CreasarVictory0626/SO101-RUA-HexaShell">github.com/CreasarVictory0626/SO101-RUA-HexaShell</a>
+    </div>
+  </header>
+
+  <div class="divider divider-1"></div>
+  <div class="divider divider-2"></div>
+
+  <main class="columns">
+
+    <!-- ==================== 左栏：研究背景 ==================== -->
+    <section class="col">
+      <div class="col-header">研究背景</div>
+      <div class="thesis-bar"><span class="step-num">讲什么</span>不微调端到端大模型，如何让 VLM 直接写 Python 控真机？</div>
+
+      <div class="card-box">
+        <div class="sec-title"><span class="idx">1</span>两条具身路线对比：为什么转向“编码智能体”？</div>
+        <div class="versus-grid">
+          <div class="v-card old">
+            <div class="v-head"><span>端到端黑盒 VLA</span></div>
+            <div class="v-pt"><span class="bad">✗</span>需海量遥操作示教数据训练</div>
+            <div class="v-pt"><span class="bad">✗</span>换机械臂/新布局易泛化崩溃</div>
+            <div class="v-pt"><span class="bad">✗</span>失败难定位，无法“看报错修 bug”</div>
+          </div>
+          <div class="v-card new">
+            <div class="v-head"><span>机器人编码智能体</span></div>
+            <div class="v-pt"><span class="ok">✓</span><strong>零神经网络权重微调</strong></div>
+            <div class="v-pt"><span class="ok">✓</span>写 Python 串联感知 + 几何 + 运动</div>
+            <div class="v-pt"><span class="ok">✓</span>失败可看图与日志，<strong>自主改代码</strong></div>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>核心思路（Robot-Use Agent, RUA）：</strong>像程序员使用电脑一样，让通用多模态大模型（VLM）把机器人与相机当作可编程工具，用代码实现闭环控制。
+        </div>
+      </div>
+
+      <div class="card-box" style="background:#ffffff;">
+        <div class="sec-title"><span class="idx">2</span>现有编码控制的两大痛点与 HexaShell 破局点</div>
+        <ul class="pain-list">
+          <li><strong>痛点 1 · 人工接口过重：</strong>早期 <em>Code as Policies</em> 依赖人工为每个任务编写大量高层专用 API，换个仿真器或真机就得推倒重写。</li>
+          <li><strong>痛点 2 · 大模型瞎猜空间坐标：</strong>直接让 VLM 靠看图估计 3D 位置精度极低（消融证明去掉确定性几何定位后成功率从 <strong>~68%</strong> 骤降至 <b class="warn">~41%</b>）。</li>
+          <li><strong>HexaShell 破局：</strong>只提供<strong>极薄的 14 个通用原语外壳</strong> + 确定性视觉几何三角定位 + 失败驱动优化闭环，兼顾零微调与跨平台迁移。</li>
+        </ul>
+      </div>
+
+      <div class="sec-title"><span class="idx">3</span>论文评测规模速览</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">14 个通用 API</div>
+          <div class="stat-label">4 运动 + 5 感知 + 5 状态，跨任务复用</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4 大主流仿真基准</div>
+          <div class="stat-label">RoboDojo / RoboCasa / LIBERO / RoboTwin</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">76 / 90 真机成功</div>
+          <div class="stat-label">双臂 PiPER-X 9 项物理任务 (84.4%)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0 权重微调</div>
+          <div class="stat-label">纯 Python 代码与可复用工具演化</div>
+        </div>
+      </div>
+
+      <div class="ref-box" id="references">
+        <div class="ref-title">References</div>
+        <p>[1] H. Gao et al. <em>HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World</em>. arXiv:2610.23479, 2026.</p>
+        <p>[2] J. Liang et al. <em>Code as Policies: Language Model Programs for Embodied Control</em>. ICRA, 2023.</p>
+        <p>[3] P. Isola. <em>Robot-Use Agents</em>. MIT Blog, 2026. &nbsp;[4] W. Li et al. <em>EmbodiedEvo</em>. arXiv:2610.18867, 2026.</p>
+      </div>
+    </section>
+
+    <!-- ==================== 中栏：研究方法 ==================== -->
+    <section class="col">
+      <div class="col-header">研究方法</div>
+      <div class="thesis-bar"><span class="step-num">怎么搭</span>确定性视觉几何 + 14 通用原语薄外壳 + 失败驱动双智能体演化</div>
+
+      <!-- 高清中文核心架构图 -->
+      <div class="arch-box">
+        <svg width="414" height="226" viewBox="0 0 414 226" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+          <defs>
+            <marker id="gArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#476e2c"/>
+            </marker>
+            <marker id="oArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b7791f"/>
+            </marker>
+            <marker id="bArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d5f8a"/>
+            </marker>
+          </defs>
+
+          <!-- 顶部输入 -->
+          <rect x="4" y="3" width="406" height="24" rx="4" fill="#edf4e8" stroke="#8db274" stroke-width="1"/>
+          <text x="207" y="18.2" text-anchor="middle" font-size="9.1" font-weight="700" fill="#234512">自然语言任务指令（如“抓黑笔放进橙色笔筒”） + 实时 RGB 画面 &amp; 相机标定</text>
+
+          <!-- 左上：执行智能体 -->
+          <line x1="106" y1="27" x2="106" y2="40" stroke="#476e2c" stroke-width="1.4" marker-end="url(#gArr)"/>
+          <rect x="6" y="42" width="194" height="68" rx="5" fill="#f1f7ed" stroke="#548235" stroke-width="1.4"/>
+          <rect x="6" y="42" width="194" height="18" rx="4" fill="#548235"/>
+          <text x="103" y="54" text-anchor="middle" font-size="9.1" font-weight="700" fill="#fff">① 执行智能体（Acting Agent）</text>
+          <text x="14" y="72" font-size="8.4" font-weight="700" fill="#1e4211">看图编写闭环 Python 策略代码：</text>
+          <text x="14" y="85" font-family="Noto Sans Mono, monospace" font-size="7.8" fill="#2c4427">xyz = locate_3d("pen")  # 视觉+几何</text>
+          <text x="14" y="97" font-family="Noto Sans Mono, monospace" font-size="7.8" fill="#2c4427">goto(xyz); close_gripper(); check()</text>
+
+          <!-- 右上：优化智能体 -->
+          <rect x="228" y="42" width="180" height="68" rx="5" fill="#fef9ee" stroke="#d49c3d" stroke-width="1.3"/>
+          <rect x="228" y="42" width="180" height="18" rx="4" fill="#b7791f"/>
+          <text x="318" y="54" text-anchor="middle" font-size="9.1" font-weight="700" fill="#fff">② 优化智能体（Optimizer）</text>
+          <text x="236" y="72" font-size="8.3" fill="#543406">• 复盘失败画面 + 传感器日志</text>
+          <text x="236" y="85" font-size="8.3" fill="#543406">• 诊断物理边界 bug 并自动改码</text>
+          <text x="236" y="98" font-size="8.3" font-weight="700" fill="#235013">• 沉淀通用工具 / 冻结离线运行</text>
+
+          <!-- 优化回传箭头 -->
+          <line x1="228" y1="74" x2="202" y2="74" stroke="#b7791f" stroke-width="1.5" marker-end="url(#oArr)"/>
+          <text x="215" y="68" text-anchor="middle" font-size="7.5" font-weight="700" fill="#9c6411">迭代</text>
+          <text x="215" y="85" text-anchor="middle" font-size="7.3" font-weight="700" fill="#9c6411">改码</text>
+
+          <!-- 中间：薄通用外壳 14 原语 -->
+          <line x1="106" y1="110" x2="106" y2="122" stroke="#476e2c" stroke-width="1.4" marker-end="url(#gArr)"/>
+          <rect x="6" y="124" width="398" height="48" rx="5" fill="#eef4fa" stroke="#6c96bd" stroke-width="1.2"/>
+          <text x="15" y="137.5" font-size="8.8" font-weight="700" fill="#1d4469">③ HexaShell 极薄通用外壳（14 个任务无关原子 API · 仿真与真机统一接口）</text>
+
+          <rect x="13" y="143" width="134" height="23.5" rx="3" fill="#ffffff" stroke="#a6c3de"/>
+          <text x="80" y="153.2" text-anchor="middle" font-size="8.1" font-weight="700" fill="#1b4369">感知 + 确定性几何 (5 API)</text>
+          <text x="80" y="163.0" text-anchor="middle" font-size="7.1" fill="#47627c">SAM 分割 + 三角/单应性定位</text>
+
+          <rect x="154" y="143" width="121" height="23.5" rx="3" fill="#ffffff" stroke="#a6c3de"/>
+          <text x="214.5" y="153.2" text-anchor="middle" font-size="8.1" font-weight="700" fill="#1b4369">运动控制原语 (4 API)</text>
+          <text x="214.5" y="163.0" text-anchor="middle" font-size="7.1" fill="#47627c">IK / 规划器 goto · 夹爪开合</text>
+
+          <rect x="282" y="143" width="114" height="23.5" rx="3" fill="#ffffff" stroke="#a6c3de"/>
+          <text x="339" y="153.2" text-anchor="middle" font-size="8.1" font-weight="700" fill="#1b4369">状态与反馈 (5 API)</text>
+          <text x="339" y="163.0" text-anchor="middle" font-size="7.1" fill="#47627c">关节角 · 夹爪开度 · 拍照</text>
+
+          <!-- 底部：仿真与真机执行层 -->
+          <line x1="145" y1="172" x2="145" y2="192" stroke="#2d5f8a" stroke-width="1.4" marker-end="url(#bArr)"/>
+          <rect x="6" y="194" width="398" height="27" rx="4" fill="#35463b"/>
+          <text x="205" y="211" text-anchor="middle" font-size="8.9" font-weight="700" fill="#ffffff">仿真环境（RoboDojo / RoboCasa / LIBERO / RoboTwin） ⇄ 真机（PiPER-X / SO-101）</text>
+
+          <!-- 失败反馈回环到优化智能体（避开盒子边框，清爽无重叠） -->
+          <path d="M332,194 L332,183 L410,183 L410,76 L408.5,76" fill="none" stroke="#b7791f" stroke-width="1.35" stroke-dasharray="3,2" marker-end="url(#oArr)"/>
+          <rect x="278" y="176.5" width="102" height="13" rx="3" fill="#fef6e4" stroke="#e0bc70" stroke-width="0.8"/>
+          <text x="329" y="185.6" text-anchor="middle" font-size="7.2" font-weight="700" fill="#8f570b">失败帧 &amp; 日志回传 ↑</text>
+        </svg>
+      </div>
+
+      <!-- 三个极简核心机制卡片 -->
+      <div class="mech-card blue">
+        <div class="mech-head">
+          <span>机制 ① · 用“确定性几何”替代大模型猜坐标</span>
+          <span class="mech-pill">精度锚点</span>
+        </div>
+        <div class="mech-body">
+          不让 VLM 凭直觉估算 3D 位置，而是用 <strong>SAM 分割物体掩码 + 相机标定几何（三角测量 / 桌面单应性）</strong>算出毫米级目标点。RoboDojo 消融证明：去掉确定性几何换算，成功率从 <strong>~68%</strong> 暴跌至 <b class="warn">~41%</b>。
+        </div>
+      </div>
+
+      <div class="mech-card">
+        <div class="mech-head">
+          <span>机制 ② · 极薄 14 原语外壳：防过拟合、秒迁真机</span>
+          <span class="mech-pill">零微调迁移</span>
+        </div>
+        <div class="mech-body">
+          拒绝为单个任务堆砌复杂高层 API，只保留<strong>“视觉定位 + 运动到达 + 状态读取”</strong>最小接口。真机适配层仅需约 <strong>907 行代码</strong>，即可将同一套代码智能体从仿真无缝搬到实体机械臂。
+        </div>
+      </div>
+
+      <div class="mech-card amber">
+        <div class="mech-head">
+          <span>机制 ③ · 失败驱动代码自演化，冻结后零延迟离线跑</span>
+          <span class="mech-pill">自修物理 Bug</span>
+        </div>
+        <div class="mech-body">
+          第一稿代码常漏掉物理细节（如卡爪、朝向错位）。通过把<strong>失败帧与传感器日志喂回模型改代码</strong>，几轮内即可修好边界坑；验证通过后<strong>冻结为离线脚本（测试期 0 次 VLM 调用）</strong>，彻底告别云端等待。
+        </div>
+      </div>
+
+      <!-- 底部衔接我们自己的实验 -->
+      <div class="bridge-ours">
+        <strong>我们的 SO-101 全链路复现：</strong>采用 <strong>Gemini Robotics-ER 2</strong> + 本地 RTX 5090D（<strong>Grounding DINO + SAM 2.1</strong>）+ 手机俯拍 A4 纸 ArUco 单应性标定 + 6-DOF SO-101 实体臂（4-DoF 顶抓转腕原语），<strong>零深度相机、零 VLA</strong>，跑通“仿真 2.96× 提速 → 零样本迁真机 → 3 轮视觉演化入筒”。
+      </div>
+    </section>
+
+    <!-- ==================== 右栏：实验结果 ==================== -->
+    <section class="col">
+      <div class="col-header">实验结果</div>
+      <div class="thesis-bar"><span class="step-num">效果如何</span>论文四大基准 SOTA + 我们的 SO-101 仿真与真机自演化闭环实证</div>
+
+      <!-- 1. 论文四大基准柱状对比图（真实数据） -->
+      <div class="panel-card" style="padding: 6.5px 7.5px; margin-bottom: 10px;">
+        <div class="sec-title" style="margin-bottom:4px;"><span class="idx">1</span>HexaShell 论文实测（四大仿真基准 + 双臂真机）</div>
+        <svg width="348" height="118" viewBox="0 0 348 118" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+          <!-- 图例 -->
+          <rect x="86" y="1" width="10" height="7" rx="1.5" fill="#9fb89a"/>
+          <text x="100" y="7.5" font-size="7.8" fill="#465448">通用薄外壳 (无任务技能)</text>
+          <rect x="206" y="1" width="10" height="7" rx="1.5" fill="#3a6e22"/>
+          <text x="220" y="7.5" font-size="7.8" font-weight="700" fill="#224a12">+ 演化技能/工具后</text>
+
+          <!-- RoboTwin 2.0: 82.2 -> 96.8 -->
+          <text x="2" y="28" font-size="8.4" font-weight="700" fill="#202a22">RoboTwin 2.0</text>
+          <rect x="78" y="17" width="176" height="8" rx="1.5" fill="#9fb89a"/>
+          <text x="258" y="24" font-size="7.6" fill="#4b594d">82.2%</text>
+          <rect x="78" y="26.5" width="208" height="8.5" rx="1.5" fill="#3a6e22"/>
+          <text x="290" y="33.5" font-size="8.2" font-weight="700" fill="#214d10">96.8%</text>
+
+          <!-- LIBERO-PRO: 78.3 -> 96.7 -->
+          <text x="2" y="54" font-size="8.4" font-weight="700" fill="#202a22">LIBERO-PRO</text>
+          <rect x="78" y="43" width="168" height="8" rx="1.5" fill="#9fb89a"/>
+          <text x="250" y="50" font-size="7.6" fill="#4b594d">78.3%</text>
+          <rect x="78" y="52.5" width="208" height="8.5" rx="1.5" fill="#3a6e22"/>
+          <text x="290" y="59.5" font-size="8.2" font-weight="700" fill="#214d10">96.7%</text>
+
+          <!-- RoboCasa365: 59.3 -> 85.6 -->
+          <text x="2" y="80" font-size="8.4" font-weight="700" fill="#202a22">RoboCasa365</text>
+          <rect x="78" y="69" width="127" height="8" rx="1.5" fill="#9fb89a"/>
+          <text x="209" y="76" font-size="7.6" fill="#4b594d">59.3%</text>
+          <rect x="78" y="78.5" width="184" height="8.5" rx="1.5" fill="#3a6e22"/>
+          <text x="266" y="85.5" font-size="8.2" font-weight="700" fill="#214d10">85.6%</text>
+
+          <!-- RoboDojo: 69.9 -> 85.0 -->
+          <text x="2" y="106" font-size="8.4" font-weight="700" fill="#202a22">RoboDojo</text>
+          <rect x="78" y="95" width="150" height="8" rx="1.5" fill="#9fb89a"/>
+          <text x="232" y="102" font-size="7.6" fill="#4b594d">69.9%</text>
+          <rect x="78" y="104.5" width="183" height="8.5" rx="1.5" fill="#3a6e22"/>
+          <text x="265" y="111.5" font-size="8.2" font-weight="700" fill="#214d10">85.0%</text>
+        </svg>
+        <div class="mini-metrics" style="margin-top: 5px;">
+          <div class="mm-item" style="padding: 4px 6px;"><strong>真机 76 / 90 (84.4%)</strong><br>双臂 PiPER-X 9 项物理操作</div>
+          <div class="mm-item" style="padding: 4px 6px;"><strong>几何消融 ~68%→41%</strong><br>去掉确定性定位暴跌 27 点</div>
+        </div>
+      </div>
+
+      <!-- 2. 我们的 SO-101 仿真 + 真机全链路实证（亲手实拍 · 闭环成功！） -->
+      <div class="ours-box" style="padding: 7px 7px;">
+        <div class="sec-title" style="justify-content:space-between;margin-bottom:4px;">
+          <span style="display:flex;align-items:center;gap:5px;"><span class="idx">2</span>我们的复现：Gemini-ER2 × SO-101 全链路实证</span>
+          <span class="ours-badge">真机入筒成功</span>
+        </div>
+
+        <!-- 仿真加速 + 零样本迁移 + 真机自演化 3 大核心指标 -->
+        <div class="sim-strip" style="margin: 4px 0 6px 0;">
+          <div class="sim-kpi" style="padding: 4px 2.5px;">
+            <div class="sk-v">2.96× 提速</div>
+            <div class="sk-l">MuJoCo 4/5→5/5 (25.5s)<br>盲测 4/4 (含未见扰动)</div>
+          </div>
+          <div class="sim-kpi" style="padding: 4px 2.5px;">
+            <div class="sk-v">21.8 s 零样本</div>
+            <div class="sk-l">仿真冻结代码零改直迁<br>真机抓黑笔首试成功</div>
+          </div>
+          <div class="sim-kpi hi" style="padding: 4px 2.5px;">
+            <div class="sk-v">25.4 s 入筒</div>
+            <div class="sk-l">真机 R3 冻结 · 0 次 VLM<br>中位决策 0.027 ms</div>
+          </div>
+        </div>
+
+        <!-- 仿真三档耗时横条对比 -->
+        <div class="tier-bar">
+          <span class="tb-lbl">仿真提速：</span>
+          <span class="tier-pill t1">纯在线 42.8s (10次)</span>
+          <span>→</span>
+          <span class="tier-pill t2">半在线 30.1s (1次)</span>
+          <span>→</span>
+          <span class="tier-pill t3">离线冻结 14.4s (0次)</span>
+        </div>
+
+        <!-- 真机 Round 3 完整入筒实拍三连帧 -->
+        <div class="photo-wrap">
+          <img src="figures/so101_real_strip.png" alt="SO-101 真机 Round 3 抓黑笔放入橙色笔筒成功三连帧">
+        </div>
+        <div class="photo-caps" style="margin-bottom: 6px;">
+          <span>① SAM2(0.96) 定位抓稳 27.2°</span>
+          <span>② 178mm 过障 · 45° 倾角入筒</span>
+          <span class="cap-win">③ 甩腕脱钩 · 稳立筒内 (25.4s)</span>
+        </div>
+
+        <!-- 真机 Round 0 -> Round 3 视觉自演化时间轴（论文原味闭环！） -->
+        <div class="evo-story" style="padding: 5.5px 6.5px;">
+          <div class="evo-head" style="margin-bottom: 4px;">
+            <span>真机黑笔入橙杯 · Round 0 → Round 3 视觉自演化实录</span>
+            <span class="eh-tag">AST 审计 + SHA-256 冻结</span>
+          </div>
+          <div class="evo-grid" style="row-gap: 3.5px;">
+            <span class="r-pill r0">R0</span>
+            <div class="evo-row">看图现写 88 行代码（18.5s），抓稳并 45° 对准杯口，但松爪时<b class="w">笔夹挂爪带出</b>。</div>
+            <span class="r-pill r1">R1</span>
+            <div class="evo-row">看 R0 挂爪帧（12.5s），自主发明 <strong>SHAKE 反转（85°→-30°）</strong>；实跑暴露<b class="w">竖笔朝向错配</b>。</div>
+            <span class="r-pill r2">R2</span>
+            <div class="evo-row">看 R1 抓空帧（22.2s），读框长宽比实现<strong>竖笔转腕 90°</strong>一把抓起；暴露<b class="w">横移甩腕蹭杯沿</b>。</div>
+            <span class="r-pill r3">R3 ✓</span>
+            <div class="evo-row">看 R2 掉落帧（11.1s），补齐 <b class="g">178mm 过障 + 横移保姿 + SHAKE</b> → <b class="g">25.4s 稳立入筒（0 次 VLM）！</b></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+</body>
+</html>
