@@ -95,13 +95,31 @@
   .pain-list strong { color: #244b14; }
   .pain-list b.warn { color: #b91c1c; }
 
-  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
-  .stat-card {
-    background: #f4f8f0; border: 1px solid #d2e2c4; border-left: 3.5px solid #548235;
-    border-radius: 3px; padding: 5.5px 7px;
+  .scope-box {
+    background: #ffffff; border: 1px solid #d7e4ce; border-radius: 4px;
+    padding: 6.5px 7.5px; margin-bottom: 6px; flex-shrink: 0;
   }
-  .stat-num { font-size: 13.2px; font-weight: 700; color: #2b5015; line-height: 1.18; }
-  .stat-label { font-size: 8.6px; color: #4b574e; line-height: 1.26; margin-top: 1.5px; }
+  .scope-tbl {
+    width: 100%; border-collapse: collapse; font-size: 8.45px; line-height: 1.32;
+    margin-bottom: 5.5px;
+  }
+  .scope-tbl th {
+    background: #eef5e9; color: #244a13; font-weight: 700; text-align: left;
+    padding: 3.5px 5px; border-bottom: 1.2px solid #b9d2a8; font-size: 8.3px;
+  }
+  .scope-tbl td {
+    padding: 4px 5px; border-bottom: 1px solid #e6eee0; color: #232b25; vertical-align: top;
+  }
+  .scope-tbl tr:last-child td { border-bottom: none; }
+  .scope-tbl td:first-child { font-weight: 700; color: #1f3d12; width: 35%; }
+  .scope-tbl .s-ok { color: #225c14; font-weight: 700; }
+  .scope-tbl .s-mid { color: #8c550b; font-weight: 700; }
+  .scope-tbl .s-no { color: #b42828; font-weight: 700; }
+  .scope-note {
+    background: #f5f9f2; border-left: 3px solid #6b8f52; border-radius: 2px;
+    padding: 4.5px 6.5px; font-size: 8.4px; line-height: 1.38; color: #243326; text-align: justify;
+  }
+  .scope-note strong { color: #224a12; }
 
   .ref-box {
     margin-top: auto; border-top: 1.2px solid #cbd8c3; padding-top: 5px;
@@ -275,23 +293,36 @@
         </ul>
       </div>
 
-      <div class="sec-title"><span class="idx">3</span>论文评测规模速览</div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-num">14 个通用 API</div>
-          <div class="stat-label">4 运动 + 5 感知 + 5 状态，跨任务复用</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">4 大主流仿真基准</div>
-          <div class="stat-label">RoboDojo / RoboCasa / LIBERO / RoboTwin</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">76 / 90 真机成功</div>
-          <div class="stat-label">双臂 PiPER-X 9 项物理任务 (84.4%)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">0 权重微调</div>
-          <div class="stat-label">纯 Python 代码与可复用工具演化</div>
+      <div class="scope-box">
+        <div class="sec-title"><span class="idx">3</span>能力边界与适用域：何时用编码，何时仍需 VLA？</div>
+        <table class="scope-tbl">
+          <thead>
+            <tr>
+              <th>任务特征</th>
+              <th>HexaShell 编码</th>
+              <th>端到端 VLA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>开放词汇抓放 / 多步规划</td>
+              <td><span class="s-ok">✓ 强项</span>（几何精准、可查错）</td>
+              <td><span class="s-mid">△</span> 依赖示教数据覆盖面</td>
+            </tr>
+            <tr>
+              <td>换机械臂 / 新布局迁移</td>
+              <td><span class="s-ok">✓ 低成本</span>（仅换薄外壳）</td>
+              <td><span class="s-no">✗ 难迁移</span>（常需重采重训）</td>
+            </tr>
+            <tr>
+              <td>强接触力控 / 柔性体操作</td>
+              <td><span class="s-no">✗ 短板</span>（离散原语难刻画）</td>
+              <td><span class="s-ok">✓ 擅长</span>（连续闭环动作）</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="scope-note">
+          <strong>混合架构展望：</strong>两条路线并非互斥——未来可将连续力控 VLA 小技能封装为外壳原语，由大模型写代码负责高层规划、工具调用与失败自演化。
         </div>
       </div>
 
